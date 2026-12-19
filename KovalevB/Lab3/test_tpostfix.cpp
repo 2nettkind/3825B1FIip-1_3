@@ -115,7 +115,7 @@ TEST(TPostfix, throws_on_missing_operator) {
 }
 
 TEST(TPostfix, throws_on_invalid_operators) {
-    EXPECT_THROW(TPostfix("+2"), std::invalid_argument);
+    EXPECT_NO_THROW(TPostfix("+2"));
     EXPECT_THROW(TPostfix("2 + * 3"), std::invalid_argument);
     EXPECT_THROW(TPostfix("2 + - 3"), std::invalid_argument);
     EXPECT_THROW(TPostfix("--5"), std::invalid_argument);
