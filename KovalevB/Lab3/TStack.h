@@ -9,9 +9,9 @@ class TStack {
     std::vector<T> data_;
 
     public:
-    explicit TStack(int capacity = 16) {
+    explicit TStack(size_t capacity = 16) {
         if (capacity <= 0) {
-            throw std::invalid_argument("Размер стеков должен быть положительным");
+            throw std::invalid_argument("Stack size must be positive");
         }
         data_.reserve(size_t(capacity));
     }
@@ -26,7 +26,7 @@ class TStack {
 
     T Pop() {
         if (IsEmpty()) {
-            throw std::out_of_range("Извлечь элемент невозможно: стек пуст");
+            throw std::out_of_range("Can't extract element: stack is empty");
         }
         T value = std::move(data_.back());
         data_.pop_back();
@@ -35,14 +35,14 @@ class TStack {
 
     T& Top() {
         if (IsEmpty()) {
-            throw std::out_of_range("Стек пуст");
+            throw std::out_of_range("Stack is empty");
         }
         return data_.back();
     }
 
     const T& Top() const {
         if (IsEmpty()) {
-            throw std::out_of_range("Стек пуст");
+            throw std::out_of_range("Stack is empty");
         }
         return data_.back();
     }

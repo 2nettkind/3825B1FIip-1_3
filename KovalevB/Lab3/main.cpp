@@ -5,12 +5,12 @@
 #include "TPostfix.h"
 
 int main() {
-    std::cout << "Калькулятор арифметических выражений (поддерживается функция sin)\n";
-    std::cout << "Введите 'exit' для выхода.\n\n";
+    std::cout << "Arithmetic expression calculator (supports the sin function)\n";
+    std::cout << "Enter 'exit' for stop.\n\n";
 
     std::string expr;
     while (true) {
-        std::cout << "Введите выражение: ";
+        std::cout << "Input expression: ";
         if (!std::getline(std::cin, expr)) {
             break;
         }
@@ -21,19 +21,27 @@ int main() {
             continue;
         }
 
+        bool has_variables = false;
+
         try {
             TPostfix postfix(expr);
-            std::cout << "Инфиксная форма:  " << postfix.GetInfix() << "\n";
-            std::cout << "Постфиксная форма: " << postfix.GetPostfix() << "\n";
+            has_variables = !postfix.GetVariables().empty();
+
+            std::cout << "Infix form:  " << postfix.GetInfix() << "\n";
+            std::cout << "Postfix form: " << postfix.GetPostfix() << "\n";
 
             double result = postfix.Calculate();
-            std::cout << "Результат: " << result << "\n\n";
+            std::cout << "Result: " << result << "\n\n";
 
-            if (!postfix.GetVariables().empty()) {
+            if (has_variables) {
                 std::cin.ignore(10000, '\n');
             }
         } catch (const std::exception& e) {
-            std::cout << "Ошибка: " << e.what() << "\n\n";
+            std::cout << "Error: " << e.what() << "\n";
+
+            if (has_variables) {
+                std::cin.ignore(10000, '\n');
+            }
         }
     }
 

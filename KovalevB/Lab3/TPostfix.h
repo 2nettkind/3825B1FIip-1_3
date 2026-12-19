@@ -52,7 +52,7 @@ class TPostfix {
             if (IsDigit(c) || c == '.') {
                 if(!expectOperand) {
                     throw std::invalid_argument(
-                        "Пропущен оператор перед числом на позиции " + std::to_string(i));
+                        "Operator missing before number at position " + std::to_string(i));
                 }
 
                 std::string num;
@@ -64,7 +64,7 @@ class TPostfix {
                         ++dots;
                         if (dots > 1) {
                             throw std::invalid_argument(
-                                "Лишняя точка в числе на позиции " + std::to_string(i));
+                                "Extra decimal point in a number at position " + std::to_string(i));
                         }
                     }
                     num += infix_[i];
@@ -73,7 +73,7 @@ class TPostfix {
 
                 if (num.front() == '.' || num.back() == '.') {
                     throw std::invalid_argument(
-                        "Некорректная запись числа на позиции " + std::to_string(start));
+                        "Incorrect number entry at the position " + std::to_string(start));
                 }
                 post_.push_back(num);
                 expectOperand = false;
@@ -84,7 +84,7 @@ class TPostfix {
             if (IsLetter(c)) { 
                 if(!expectOperand) {
                     throw std::invalid_argument(
-                        "Пропущен оператор перед идентификатором на позиции " + std::to_string(i));
+                        "Operator missing before identifier at position " + std::to_string(i));
                 }
                 size_t start = i;
                 std::string word;
@@ -102,14 +102,14 @@ class TPostfix {
                 if (word == "sin") {
                     if (j >= infix_.size() || infix_[j] != '(') {
                         throw std::invalid_argument(
-                            "После функции 'sin' ожидается '(' на позиции " + std::to_string(i));
+                            "After the 'sin' function, '(' is expected at position " + std::to_string(i));
                     }
                     ops.Push("sin");
                     allowUnary = false;
                 } else {
                     if (j < infix_.size() && infix_[j] == '(') {
                         throw std::invalid_argument(
-                            "Неизвестная функция '" + word + "' на позиции " + std::to_string(start));
+                            "Unknown function '" + word + "' at position " + std::to_string(start));
                     }
                     post_.push_back(word);
 
@@ -134,7 +134,7 @@ class TPostfix {
             if (c == '(') {
                 if (!expectOperand) {
                     throw std::invalid_argument(
-                        "Пропущен оператор перед '(' на позиции " + std::to_string(i));
+                        "Operator missing before '(' at position " + std::to_string(i));
                 }
                 ops.Push("(");
                 bracketPos.Push(i);
@@ -146,11 +146,11 @@ class TPostfix {
             if (c == ')') {
                 if (expectOperand) {
                     throw std::invalid_argument(
-                        "Пустые скобки или отсутствует операнд перед ')' на позиции " + std::to_string(i));
+                        "Empty parentheses or missing operand before ')' at position " + std::to_string(i));
                 }
                 if (bracketPos.IsEmpty()) {
                     throw std::invalid_argument(
-                        "Лишняя закрывающая скобка ')' на позиции " + std::to_string(i));
+                        "Extra closing parenthesis ')' at position " + std::to_string(i));
                 }
                 bracketPos.Pop();
                 while(!ops.IsEmpty() && ops.Top() != "(") {
@@ -175,8 +175,14 @@ class TPostfix {
                         ++i;
                         continue;
                     }
+
+                    if (c == '+' && allowUnary) {
+                        allowUnary = false;
+                        ++i;
+                        continue;
+                    }
                     throw std::invalid_argument(
-                        "Неожиданный оператор '" + std::string(1, c) + "' на позиции " + std::to_string(i));
+                        "Unexpected operator '" + std::string(1, c) + "' at position " + std::to_string(i));
                 }
 
                 std::string op(1,c);
@@ -191,19 +197,19 @@ class TPostfix {
             }
 
             throw std::invalid_argument(
-                "Недопустимый символ '" + std::string(1, c) + "' на позиции " + std::to_string(i));
+                "Invalid character '" + std::string(1, c) + "' at position " + std::to_string(i));
         
         }
          if (post_.empty() && ops.IsEmpty()) {
-            throw std::invalid_argument("Пустое выражение");
+            throw std::invalid_argument("Empty expression");
         }
         if (!bracketPos.IsEmpty()) {
             throw std::invalid_argument(
-                "Незакрытая открывающая скобка '(' на позиции " + std::to_string(bracketPos.Top()));
+                "Unclosed opening parenthesis '(' at position " + std::to_string(bracketPos.Top()));
         }
         if (expectOperand) {
             throw std::invalid_argument(
-                "Выражение не может заканчиваться оператором (позиция " +
+                "An expression cannot end with an operator (position " +
                 std::to_string(infix_.size() - 1) + ")");
         }
 
@@ -237,10 +243,10 @@ class TPostfix {
     double Calculate(const std::vector<std::string>& names,
                      const std::vector<double>& values) const {
         if (post_.empty()) {
-            throw std::invalid_argument("Выражение не задано");
+            throw std::invalid_argument("Expression not setted");
         }
         if (names.size() != values.size()) {
-            throw std::invalid_argument("Количество имён и значений переменных не совпадает");
+            throw std::invalid_argument("Amount of var names and values are not equal");
         }
 
         TStack<double> st;
@@ -260,7 +266,7 @@ class TPostfix {
                     }
                 }
                 if (!found) {
-                    throw std::invalid_argument("Не задано значение для переменной '" + t + "'");
+                    throw std::invalid_argument("Variable value not setted '" + t + "'");
                 }
             } else if (t == "~") {
                 double a = st.Pop();
@@ -279,8 +285,8 @@ class TPostfix {
                 } else if (t == "*") {
                     st.Push(a * b);
                 } else if (t == "/") {
-                    if (b == 0.0) {
-                        throw std::invalid_argument("Деление на ноль");
+                    if (std::abs(b) < 1e-9) {
+                        throw std::invalid_argument("Division by zero");
                     }
                     st.Push(a / b);
                 }
@@ -295,16 +301,16 @@ class TPostfix {
 
     double Calculate() const {
         if (post_.empty()) {
-            throw std::invalid_argument("Выражение не задано");
+            throw std::invalid_argument("Expression not setted");
         }
         std::vector<double> values(varNames_.size());
         for (size_t i = 0; i < varNames_.size(); ++i) {
-            std::cout << "Введите значение переменной: " << varNames_[i] << ": ";
+            std::cout << "Input variable value: " << varNames_[i] << ": ";
             if (!(std::cin >> values[i])) {
                 std::cin.clear();
                 std::cin.ignore(10000, '\n');
                  throw std::invalid_argument(
-                    "Некорректный ввод значения для переменной '" + varNames_[i] + "'");
+                    "Invalid input value for variable '" + varNames_[i] + "'");
             }
         }
 
